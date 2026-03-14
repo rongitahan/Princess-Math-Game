@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Princess Math Castle</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Nunito',sans-serif;background:#1a0a2e;display:flex;align-items:center;justify-content:center;}
+#app{width:100%;max-width:430px;height:100vh;max-height:900px;position:relative;overflow:hidden;}
+.bg{position:absolute;inset:0;transition:background 1.2s;}
+.bg.l0{background:linear-gradient(160deg,#2d1b69 0%,#11998e 100%);}
+.bg.l1{background:linear-gradient(160deg,#1a3a5c 0%,#6a3093 100%);}
+.bg.l2{background:linear-gradient(160deg,#4a0e5c 0%,#c0392b 100%);}
+.bg.l3{background:linear-gradient(160deg,#0f2027 0%,#203a43 50%,#2c5364 100%);}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.sky-star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2s infinite;}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:1;transform:scale(1.6)}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:20px 18px 24px;transition:opacity .45s,transform .45s;}
+.screen.hidden{opacity:0;pointer-events:none;transform:scale(.95);}
+
+/* START */
+#startScreen{justify-content:center;gap:8px;}
+.game-title{font-family:'Fredoka One',cursive;font-size:36px;color:#fff;text-align:center;line-height:1.1;text-shadow:0 3px 12px rgba(0,0,0,.4);}
+.game-title span{color:#ffb3d9;}
+.princess-hero{font-size:96px;animation:float 3s ease-in-out infinite;line-height:1;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.hero-sub{color:rgba(255,255,255,.8);font-size:15px;text-align:center;}
+.lang-row{display:flex;gap:12px;margin-top:6px;}
+.lang-btn{font-family:'Fredoka One',cursive;font-size:17px;padding:11px 26px;border-radius:50px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:all .2s;}
+.lang-btn.sel{background:rgba(255,255,255,.95);color:#7c3aed;}
+.start-btn{font-family:'Fredoka One',cursive;font-size:22px;padding:15px 50px;border-radius:60px;border:none;background:linear-gradient(135deg,#f953c6,#b91d73);color:#fff;cursor:pointer;margin-top:8px;box-shadow:0 6px 24px rgba(249,83,198,.45);transition:transform .15s;}
+.start-btn:active{transform:scale(.96);}
+
+/* MAP */
+#mapScreen{justify-content:flex-start;gap:0;padding-top:16px;}
+.map-title{font-family:'Fredoka One',cursive;font-size:20px;color:#fff;margin-bottom:10px;text-shadow:0 2px 8px rgba(0,0,0,.3);}
+.map-scene{width:100%;position:relative;height:200px;background:rgba(255,255,255,.06);border-radius:24px;overflow:hidden;margin-bottom:12px;border:1.5px solid rgba(255,255,255,.15);}
+.ground{position:absolute;bottom:0;left:0;right:0;height:44px;background:rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.1);}
+.path-line{position:absolute;bottom:28px;left:8%;right:8%;height:8px;background:rgba(255,255,255,.18);border-radius:8px;}
+.checkpoint{position:absolute;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.cp-icon{font-size:28px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));transition:transform .3s;}
+.cp-icon.reached{animation:cpbounce .5s;}
+@keyframes cpbounce{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+.cp-label{font-family:'Fredoka One',cursive;font-size:10px;color:rgba(255,255,255,.7);}
+.map-princess{position:absolute;bottom:34px;font-size:32px;transition:left 1.4s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));z-index:5;}
+.level-badges{display:flex;gap:10px;width:100%;justify-content:center;margin-bottom:10px;}
+.lvl-badge{flex:1;max-width:110px;padding:8px 6px;border-radius:16px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);text-align:center;}
+.lvl-badge.active{border-color:#f953c6;background:rgba(249,83,198,.15);}
+.lvl-badge.done{border-color:#22c55e;background:rgba(34,197,94,.12);}
+.lvl-badge-icon{font-size:22px;}
+.lvl-badge-name{font-family:'Fredoka One',cursive;font-size:11px;color:rgba(255,255,255,.8);margin-top:2px;}
+.lvl-badge-stars{font-size:11px;letter-spacing:1px;}
+.begin-level-btn{font-family:'Fredoka One',cursive;font-size:20px;padding:14px 44px;border-radius:60px;border:none;background:linear-gradient(135deg,#f953c6,#b91d73);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(249,83,198,.4);transition:transform .15s;}
+.begin-level-btn:active{transform:scale(.96);}
+
+/* QUESTION */
+#questionScreen{justify-content:flex-start;gap:0;padding-top:14px;}
+.top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.q-counter{font-family:'Fredoka One',cursive;font-size:18px;color:#ffb3d9;}
+.hearts-disp{font-size:20px;letter-spacing:1px;}
+.prog-wrap{width:100%;height:13px;background:rgba(255,255,255,.15);border-radius:20px;overflow:hidden;margin-bottom:6px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#f953c6,#ffb3d9);border-radius:20px;transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.stars-track{font-size:17px;text-align:center;letter-spacing:3px;margin-bottom:8px;}
+.q-card{background:rgba(255,255,255,.97);border-radius:26px;padding:18px 18px 16px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.25);}
+.q-label{font-size:11px;font-weight:800;letter-spacing:2px;color:#9d4edd;text-transform:uppercase;margin-bottom:4px;}
+.q-equation{font-family:'Fredoka One',cursive;font-size:32px;color:#3c1361;text-align:center;line-height:1.1;margin-bottom:16px;min-height:42px;direction:ltr;}
+.choices-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.choice{font-family:'Fredoka One',cursive;font-size:26px;padding:15px 4px;border-radius:18px;border:3px solid #e0aaff;background:#faf5ff;color:#7c3aed;cursor:pointer;transition:transform .15s,background .15s,border-color .15s;text-align:center;}
+.choice:hover:not(:disabled){background:#ede9fe;border-color:#a855f7;transform:scale(1.06);}
+.choice.correct{background:#dcfce7;border-color:#22c55e;color:#15803d;animation:pop .3s;}
+.choice.wrong{background:#fee2e2;border-color:#ef4444;color:#b91c1c;animation:shake .35s;}
+.choice:disabled{cursor:default;}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}60%{transform:translateX(9px)}}
+.feedback-msg{font-family:'Fredoka One',cursive;font-size:19px;text-align:center;margin-top:10px;min-height:28px;}
+.feedback-msg.good{color:#16a34a;}
+.feedback-msg.bad{color:#dc2626;}
+.level-indicator{font-family:'Fredoka One',cursive;font-size:13px;color:rgba(255,255,255,.7);margin-bottom:4px;}
+
+/* LEVEL COMPLETE */
+#levelComplete{justify-content:center;text-align:center;gap:8px;}
+.lc-icon{font-size:80px;animation:float 2s ease-in-out infinite;}
+.lc-title{font-family:'Fredoka One',cursive;font-size:32px;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.3);}
+.lc-sub{color:rgba(255,255,255,.85);font-size:15px;font-weight:700;}
+.lc-stars{font-size:30px;letter-spacing:4px;margin:6px 0;}
+.next-level-btn{font-family:'Fredoka One',cursive;font-size:21px;padding:15px 46px;border-radius:60px;border:none;background:linear-gradient(135deg,#f953c6,#b91d73);color:#fff;cursor:pointer;margin-top:10px;box-shadow:0 6px 20px rgba(249,83,198,.4);transition:transform .15s;}
+.next-level-btn:active{transform:scale(.96);}
+
+/* WIN */
+#winScreen{justify-content:center;text-align:center;gap:4px;padding-top:10px;}
+.castle-win{font-size:80px;animation:bounce 1s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.win-h1{font-family:'Fredoka One',cursive;font-size:32px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.35);}
+.win-h2{color:rgba(255,255,255,.85);font-size:15px;font-weight:700;margin-bottom:4px;}
+.crown-svg{animation:crownPulse 1.5s ease-in-out infinite;}
+@keyframes crownPulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.1) rotate(3deg)}}
+.princess-big{font-size:64px;display:block;margin:4px 0;}
+.play-again{font-family:'Fredoka One',cursive;font-size:21px;padding:15px 44px;border-radius:60px;border:none;background:linear-gradient(135deg,#f953c6,#b91d73);color:#fff;cursor:pointer;margin-top:8px;box-shadow:0 6px 20px rgba(249,83,198,.4);transition:transform .15s;}
+.play-again:active{transform:scale(.96);}
+
+/* CONFETTI */
+.confetti-layer{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden;}
+.cf{position:absolute;border-radius:2px;animation:cffall linear forwards;}
+@keyframes cffall{0%{transform:translateY(-30px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(800deg);opacity:0}}
+
+/* LEVEL FLASH */
+.level-flash{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;}
+.level-flash.show{opacity:1;pointer-events:all;}
+.level-flash-text{font-family:'Fredoka One',cursive;font-size:48px;color:#fff;text-shadow:0 4px 20px rgba(249,83,198,.8);animation:flashPop .6s ease-out;}
+.level-flash-sub{font-family:'Fredoka One',cursive;font-size:22px;color:#ffb3d9;margin-top:6px;}
+@keyframes flashPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg l0" id="bg"></div>
+  <div class="sky" id="sky"></div>
+  <div class="confetti-layer" id="confetti"></div>
+  <div class="level-flash" id="levelFlash"><div class="level-flash-text" id="flashText"></div><div class="level-flash-sub" id="flashSub"></div></div>
+
+  <!-- START -->
+  <div class="screen" id="startScreen">
+    <div class="game-title">Princess<br><span>Math Castle</span> 🌸</div>
+    <div class="princess-hero">👸</div>
+    <p class="hero-sub" id="heroSub">Help the princess find her castle!</p>
+    <div class="lang-row">
+      <button class="lang-btn sel" id="btnEn" onclick="setLang('en')">🌸 English</button>
+      <button class="lang-btn" id="btnHe" onclick="setLang('he')">🌟 עברית</button>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="goToMap()">Let's Play! 🎀</button>
+  </div>
+
+  <!-- MAP -->
+  <div class="screen hidden" id="mapScreen">
+    <div class="map-title" id="mapTitle">✨ The Adventure Map ✨</div>
+    <div class="map-scene">
+      <div class="ground"></div>
+      <div class="path-line"></div>
+      <div class="checkpoint" style="left:10%"><div class="cp-icon" id="cp0">🌸</div><div class="cp-label" id="cpL0">Start</div></div>
+      <div class="checkpoint" style="left:38%"><div class="cp-icon" id="cp1">🌲</div><div class="cp-label" id="cpL1">Forest</div></div>
+      <div class="checkpoint" style="left:64%"><div class="cp-icon" id="cp2">⛰️</div><div class="cp-label" id="cpL2">Mountains</div></div>
+      <div class="checkpoint" style="right:6%"><div class="cp-icon" id="cp3">🏰</div><div class="cp-label" id="cpL3">Castle</div></div>
+      <div class="map-princess" id="mapPrincess" style="left:6%">👸</div>
+    </div>
+    <div class="level-badges" id="levelBadges">
+      <div class="lvl-badge active" id="badge0"><div class="lvl-badge-icon">🌸</div><div class="lvl-badge-name" id="bn0">Level 1</div><div class="lvl-badge-stars" id="bs0">☆☆☆☆☆</div></div>
+      <div class="lvl-badge" id="badge1"><div class="lvl-badge-icon">🌲</div><div class="lvl-badge-name" id="bn1">Level 2</div><div class="lvl-badge-stars" id="bs1">☆☆☆☆☆</div></div>
+      <div class="lvl-badge" id="badge2"><div class="lvl-badge-icon">⛰️</div><div class="lvl-badge-name" id="bn2">Level 3</div><div class="lvl-badge-stars" id="bs2">☆☆☆☆☆</div></div>
+    </div>
+    <button class="begin-level-btn" id="beginBtn" onclick="beginLevel()">Begin Level 1! 🌸</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="screen hidden" id="questionScreen">
+    <div class="top-bar">
+      <div><div class="level-indicator" id="levelInd">⭐ Level 1</div><div class="q-counter" id="qCounter">1 / 10</div></div>
+      <div class="hearts-disp" id="hearts">❤️❤️❤️</div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="stars-track" id="starsTrack">☆☆☆☆☆☆☆☆☆☆</div>
+    <div class="q-card">
+      <div class="q-label" id="qLabel">Question 1</div>
+      <div class="q-equation" id="qText"></div>
+      <div class="choices-grid" id="choicesGrid"></div>
+      <div class="feedback-msg" id="feedbackMsg"></div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE -->
+  <div class="screen hidden" id="levelComplete">
+    <div class="lc-icon" id="lcIcon">🌸</div>
+    <div class="lc-title" id="lcTitle">Level 1 Complete!</div>
+    <div class="lc-sub" id="lcSub">Amazing!</div>
+    <div class="lc-stars" id="lcStars">⭐⭐⭐⭐⭐</div>
+    <div style="font-size:52px;margin:4px 0">👸✨</div>
+    <button class="next-level-btn" id="nextBtn" onclick="goToNextLevel()">Next Level! ➡️</button>
+  </div>
+
+  <!-- WIN -->
+  <div class="screen hidden" id="winScreen">
+    <div class="castle-win">🏰</div>
+    <div class="win-h1" id="winH1">You reached the castle!</div>
+    <div style="margin:6px auto;">
+      <svg class="crown-svg" width="90" height="70" viewBox="0 0 90 70">
+        <polygon points="10,60 10,20 25,40 45,5 65,40 80,20 80,60" fill="#FFD700" stroke="#FFA500" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="10" cy="20" r="6" fill="#FF69B4"/><circle cx="45" cy="5" r="7" fill="#E040FB"/><circle cx="80" cy="20" r="6" fill="#FF69B4"/>
+        <rect x="8" y="58" width="74" height="10" rx="4" fill="#FFA500"/>
+        <circle cx="25" cy="40" r="4" fill="#fff" opacity=".5"/><circle cx="65" cy="40" r="4" fill="#fff" opacity=".5"/>
+      </svg>
+    </div>
+    <span class="princess-big">👸</span>
+    <div class="win-h2" id="winH2">You are the Math Princess! 👑</div>
+    <div style="font-size:26px;letter-spacing:4px;margin:4px 0">⭐⭐⭐⭐⭐</div>
+    <button class="play-again" id="playAgainBtn" onclick="goHome()">Play Again! 🌸</button>
+  </div>
+</div>
+
+<script>
+/* Audio */
+let audioCtx=null;
+function getCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playTone(freq,type,dur,vol,delay){
+  try{const c=getCtx(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.3,c.currentTime+delay);
+  g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+delay+dur);
+  o.start(c.currentTime+delay);o.stop(c.currentTime+delay+dur+.05);}catch(e){}
+}
+function playCorrect(){playTone(523,'sine',.12,.25,0);playTone(659,'sine',.12,.25,.13);playTone(784,'sine',.2,.25,.26);}
+function playWrong(){playTone(220,'sawtooth',.18,.2,0);playTone(180,'sawtooth',.18,.2,.1);}
+function playLevelUp(){[523,659,784,1047].forEach((f,i)=>playTone(f,'sine',.22,.3,i*.18));}
+function playWin(){
+  [523,659,784,880,1047,880,784,1047,1047].forEach((f,i)=>playTone(f,'sine',.25,.28,i*.18));
+  [1568,2093,2637].forEach((f,i)=>playTone(f,'sine',.18,.15,1.8+i*.15));
+}
+function playMapMove(){playTone(440,'sine',.1,.15,0);playTone(554,'sine',.15,.15,.12);}
+
+/* Lang */
+const LANG={
+  en:{
+    heroSub:"Help the princess find her castle!",startBtn:"Let's Play! 🎀",
+    mapTitle:"✨ The Adventure Map ✨",
+    levels:[
+      {name:"Meadow",badge:"🌸",cp:"Meadow",beginBtn:"Begin Level 1! 🌸"},
+      {name:"Forest",badge:"🌲",cp:"Forest",beginBtn:"Begin Level 2! 🌲"},
+      {name:"Mountains",badge:"⛰️",cp:"Mountains",beginBtn:"Begin Level 3! ⛰️"},
+    ],
+    flashTexts:["Level 1!","Level 2!","Level 3!"],
+    qLabel:q=>`Question ${q}`,qOf:(q,t)=>`${q} / ${t}`,
+    levelInd:(l,n)=>`⭐ Level ${l} — ${n}`,
+    lcTitles:["Level 1 Complete! 🌸","Level 2 Complete! 🌲","Level 3 Complete! ⛰️"],
+    lcSubs:["Amazing! The meadow path is clear!","Brilliant! Through the forest!","Incredible! You crossed the mountains!"],
+    nextBtn:["Next Level! ➡️","Final Level! ➡️","To the Castle! 🏰"],
+    winH1:"You reached the castle! 🏰",winH2:"You are the Math Princess! 👑",
+    playAgain:"Play Again! 🌸",
+    correct:["Wonderful! 🌸","Super! ⭐","Brilliant! 💖","Amazing! 🎀","Yay! 🌟","Perfect! 👑"],
+    wrong:["Try again! 💪","Oops! Try once more 🌸","Almost! 🎀"],
+    hearts:r=>"❤️".repeat(r)||"💔",rtl:false
+  },
+  he:{
+    heroSub:"עזרי לנסיכה למצוא את הטירה!",startBtn:"!בואי נשחק 🎀",
+    mapTitle:"✨ מפת ההרפתקה ✨",
+    levels:[
+      {name:"אחו",badge:"🌸",cp:"אחו",beginBtn:"!התחילי שלב 1 🌸"},
+      {name:"יער",badge:"🌲",cp:"יער",beginBtn:"!התחילי שלב 2 🌲"},
+      {name:"הרים",badge:"⛰️",cp:"הרים",beginBtn:"!התחילי שלב 3 ⛰️"},
+    ],
+    flashTexts:["!שלב 1","!שלב 2","!שלב 3"],
+    qLabel:q=>`שאלה ${q}`,qOf:(q,t)=>`${q} / ${t}`,
+    levelInd:(l,n)=>`⭐ שלב ${l} — ${n}`,
+    lcTitles:["!שלב 1 הושלם 🌸","!שלב 2 הושלם 🌲","!שלב 3 הושלם ⛰️"],
+    lcSubs:["!מדהים! הדרך באחו פנויה","!מבריק! דרך היער","!מדהים! חצית את ההרים"],
+    nextBtn:["!שלב הבא ➡️","!שלב אחרון ➡️","!אל הטירה 🏰"],
+    winH1:"!הגעת לטירה 🏰",winH2:"!את נסיכת המתמטיקה 👑",
+    playAgain:"!שחקי שוב 🌸",
+    correct:["!נפלא 🌸","!סופר ⭐","!מבריק 💖","!מדהים 🎀","!יש 🌟","!מושלם 👑"],
+    wrong:["!נסי שוב 💪","!כמעט, עוד פעם 🌸","!אופס, נסי שוב 🎀"],
+    hearts:r=>"❤️".repeat(r)||"💔",rtl:true
+  }
+};
+
+let lang='en',curLevel=0,curQ=0,retries=3,correct=0,lock=false;
+let levelScores=[0,0,0];
+let qs=[];
+const PRINCESS_POS=['6%','34%','60%','86%'];
+
+/* Sky */
+(()=>{
+  const sky=document.getElementById('sky');
+  for(let i=0;i<35;i++){
+    const s=document.createElement('div');s.className='sky-star';
+    const sz=1+Math.random()*3;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*85}%;width:${sz}px;height:${sz}px;animation-delay:${Math.random()*3}s;animation-duration:${1.2+Math.random()*2.5}s`;
+    sky.appendChild(s);
+  }
+})();
+
+function setLang(l){
+  lang=l;
+  document.getElementById('btnEn').className='lang-btn'+(l==='en'?' sel':'');
+  document.getElementById('btnHe').className='lang-btn'+(l==='he'?' sel':'');
+  document.getElementById('heroSub').textContent=LANG[l].heroSub;
+  document.getElementById('startBtn').textContent=LANG[l].startBtn;
+}
+
+function show(id){
+  ['startScreen','mapScreen','questionScreen','levelComplete','winScreen'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden',s!==id);
+  });
+}
+
+function buildEq(a,op,b){return `${a} ${op} ${b} = ?`;}
+
+/* Question generation */
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function makeOpts(ans,spread){
+  const s=new Set([ans]);let tries=0;
+  while(s.size<3&&tries++<60){
+    const d=rnd(1,Math.max(2,spread));
+    const v=Math.random()<.5?ans+d:ans-d;
+    if(v>0&&v!==ans)s.add(v);
+  }
+  return shuffle([...s]);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mkAdd(a1,a2,b1,b2){const a=rnd(a1,a2),b=rnd(b1,b2),ans=a+b;return{q:buildEq(a,'+',b),ans,opts:makeOpts(ans,Math.max(2,Math.round(ans*.25)))};}
+function mkSub(a1,a2,b1,b2){const b=rnd(b1,b2),a=rnd(a1,a2)+b,ans=a-b;return{q:buildEq(a,'−',b),ans,opts:makeOpts(ans,Math.max(2,Math.round(ans*.25)))};}
+function mkMul(a1,a2,b1,b2){const a=rnd(a1,a2),b=rnd(b1,b2),ans=a*b;return{q:buildEq(a,'×',b),ans,opts:makeOpts(ans,Math.max(3,Math.round(ans*.3)))};}
+function mkDiv(a1,a2,b1,b2){const b=rnd(b1,b2),a=rnd(a1,a2)*b,ans=a/b;return{q:buildEq(a,'÷',b),ans,opts:makeOpts(ans,Math.max(2,Math.round(ans*.3)))};}
+
+function genQs(lvl){
+  if(lvl===0)return[mkAdd(1,5,1,5),mkAdd(2,8,2,8),mkAdd(5,12,3,10),mkAdd(8,15,5,12),mkSub(5,12,1,5),mkSub(8,18,2,8),mkAdd(10,20,5,15),mkSub(12,22,4,10),mkAdd(6,10,6,10),mkSub(15,25,5,12)];
+  if(lvl===1)return[mkMul(2,4,2,4),mkMul(2,5,2,5),mkMul(3,6,2,5),mkSub(15,30,5,15),mkMul(3,7,3,6),mkAdd(20,40,10,25),mkMul(4,8,3,7),mkSub(30,50,10,20),mkMul(5,9,3,8),mkMul(4,9,4,9)];
+  return[mkMul(6,12,6,10),mkDiv(2,9,2,6),mkMul(7,12,7,11),mkDiv(3,10,3,7),mkMul(8,15,8,12),mkDiv(4,12,4,8),mkAdd(50,99,30,60),mkMul(9,15,9,12),mkDiv(5,15,5,9),mkMul(10,20,10,15)];
+}
+
+function goToMap(){updateBg();updateMap();show('mapScreen');}
+
+function updateBg(){document.getElementById('bg').className='bg l'+Math.min(curLevel,3);}
+
+function updateMap(){
+  const t=LANG[lang];
+  document.getElementById('mapTitle').textContent=t.mapTitle;
+  ['cpL0','cpL1','cpL2','cpL3'].forEach((id,i)=>{
+    document.getElementById(id).textContent=i<3?t.levels[i].cp:(lang==='en'?'Castle':'טירה');
+  });
+  document.getElementById('mapPrincess').style.left=PRINCESS_POS[curLevel];
+  for(let i=0;i<3;i++){
+    document.getElementById('badge'+i).className='lvl-badge'+(i<curLevel?' done':i===curLevel?' active':'');
+    document.getElementById('bn'+i).textContent=(lang==='en'?'Level ':'שלב ')+(i+1);
+    const sc=levelScores[i];
+    document.getElementById('bs'+i).textContent='⭐'.repeat(sc)+'☆'.repeat(Math.max(0,5-sc));
+  }
+  const btn=document.getElementById('beginBtn');
+  btn.textContent=t.levels[Math.min(curLevel,2)].beginBtn;
+  btn.style.display=curLevel>=3?'none':'';
+}
+
+function beginLevel(){
+  qs=genQs(curLevel);curQ=0;retries=3;correct=0;lock=false;
+  updateBg();
+  const t=LANG[lang],lv=t.levels[curLevel];
+  document.getElementById('levelInd').textContent=t.levelInd(curLevel+1,lv.name);
+  flashLevel(curLevel,()=>{show('questionScreen');renderQ();});
+}
+
+function flashLevel(lvIdx,cb){
+  const t=LANG[lang],fl=document.getElementById('levelFlash');
+  document.getElementById('flashText').textContent=t.flashTexts[lvIdx];
+  document.getElementById('flashSub').textContent=t.levels[lvIdx].name+' '+t.levels[lvIdx].badge;
+  fl.classList.add('show');
+  playLevelUp();
+  setTimeout(()=>{fl.classList.remove('show');if(cb)cb();},1600);
+}
+
+function renderQ(){
+  lock=false;retries=3;
+  const t=LANG[lang],q=qs[curQ];
+  document.getElementById('qCounter').textContent=t.qOf(curQ+1,10);
+  document.getElementById('qLabel').textContent=t.qLabel(curQ+1);
+  document.getElementById('progFill').style.width=(curQ/10*100)+'%';
+  document.getElementById('starsTrack').textContent='⭐'.repeat(correct)+'☆'.repeat(10-correct);
+  document.getElementById('hearts').textContent=t.hearts(retries);
+  document.getElementById('feedbackMsg').textContent='';
+  document.getElementById('feedbackMsg').className='feedback-msg';
+  document.getElementById('qText').textContent=q.q;
+  const grid=document.getElementById('choicesGrid');grid.innerHTML='';
+  q.opts.forEach(v=>{
+    const btn=document.createElement('button');btn.className='choice';btn.textContent=v;
+    btn.onclick=()=>answer(v,btn);grid.appendChild(btn);
+  });
+}
+
+function answer(val,btn){
+  if(lock)return;
+  const t=LANG[lang],q=qs[curQ];
+  if(val===q.ans){
+    lock=true;correct++;
+    btn.classList.add('correct');
+    setFeedback(t.correct[Math.floor(Math.random()*t.correct.length)],'good');
+    document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+    playCorrect();
+    setTimeout(()=>{curQ++;curQ>=10?finishLevel():renderQ();},900);
+  } else {
+    retries--;
+    btn.classList.add('wrong');btn.disabled=true;
+    document.getElementById('hearts').textContent=t.hearts(retries);
+    setFeedback(t.wrong[Math.floor(Math.random()*t.wrong.length)],'bad');
+    playWrong();
+    setTimeout(()=>btn.classList.remove('wrong'),400);
+    if(retries<=0){
+      lock=true;
+      document.querySelectorAll('.choice').forEach(b=>{if(Number(b.textContent)===q.ans)b.classList.add('correct');b.disabled=true;});
+      setTimeout(()=>{curQ++;curQ>=10?finishLevel():renderQ();},1300);
+    }
+  }
+}
+function setFeedback(msg,cls){const el=document.getElementById('feedbackMsg');el.textContent=msg;el.className='feedback-msg '+cls;}
+
+function finishLevel(){
+  const t=LANG[lang];
+  const stars=Math.min(5,Math.max(1,Math.round(correct/2)));
+  levelScores[curLevel]=stars;
+  document.getElementById('mapPrincess').style.left=PRINCESS_POS[curLevel+1];
+  const cp=document.getElementById('cp'+(curLevel+1));if(cp)cp.classList.add('reached');
+  document.getElementById('lcIcon').textContent=t.levels[curLevel].badge;
+  document.getElementById('lcTitle').textContent=t.lcTitles[curLevel];
+  document.getElementById('lcSub').textContent=t.lcSubs[curLevel];
+  document.getElementById('lcStars').textContent='⭐'.repeat(stars)+'☆'.repeat(5-stars);
+  document.getElementById('nextBtn').textContent=t.nextBtn[curLevel];
+  if(t.rtl){['lcTitle','lcSub'].forEach(id=>document.getElementById(id).style.direction='rtl');}
+  spawnConfetti(35);playLevelUp();
+  show('levelComplete');
+}
+
+function goToNextLevel(){
+  curLevel++;
+  if(curLevel>=3){showWin();return;}
+  updateBg();updateMap();show('mapScreen');playMapMove();
+}
+
+function showWin(){
+  updateBg();
+  const t=LANG[lang];
+  document.getElementById('winH1').textContent=t.winH1;
+  document.getElementById('winH2').textContent=t.winH2;
+  document.getElementById('playAgainBtn').textContent=t.playAgain;
+  if(t.rtl){['winH1','winH2'].forEach(id=>document.getElementById(id).style.direction='rtl');}
+  show('winScreen');spawnConfetti(100);playWin();
+}
+
+function goHome(){
+  curLevel=0;levelScores=[0,0,0];
+  document.getElementById('confetti').innerHTML='';
+  document.getElementById('bg').className='bg l0';
+  document.getElementById('mapPrincess').style.left=PRINCESS_POS[0];
+  for(let i=0;i<4;i++){const cp=document.getElementById('cp'+i);if(cp)cp.classList.remove('reached');}
+  show('startScreen');
+}
+
+function spawnConfetti(n){
+  const wrap=document.getElementById('confetti');
+  const cols=['#f953c6','#ffb3d9','#c084fc','#fbbf24','#60d4fa','#86efac','#fef08a','#f97316'];
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');el.className='cf';
+    const sz=7+Math.random()*10;
+    el.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};width:${sz}px;height:${sz}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.8+Math.random()*2.5}s;animation-delay:${Math.random()*1.5}s`;
+    wrap.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+</script>
+</body>
+</html>
